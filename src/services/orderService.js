@@ -35,7 +35,7 @@ export const updateOrderStatus = async (orderId, status, actorId, role) => {
   if (!order) throw notFound();
   if (role === "seller" && String(order.seller) !== String(actorId)) throw Object.assign(new Error("Forbidden"), { status: 403 });
   if (role === "buyer" && String(order.buyer) !== String(actorId)) throw Object.assign(new Error("Forbidden"), { status: 403 });
-  const allowed = role === "buyer" ? ["cancelled"] : role === "seller" ? ["confirmed", "shipped", "delivered"] : ["confirmed", "shipped", "delivered", "cancelled"];
+  const allowed = role === "buyer" ? ["cancelled", "delivered"] : role === "seller" ? ["confirmed", "shipped", "delivered"] : ["confirmed", "shipped", "delivered", "cancelled"];
   if (!allowed.includes(status)) throw Object.assign(new Error("Invalid transition"), { status: 400 });
   order.status = status;
   return order.save();
@@ -45,7 +45,7 @@ export const initiatePayment = async (orderId, provider, transactionId) => {
   const order = await Order.findById(orderId);
   if (!order) throw notFound();
   if (order.status === "cancelled" || order.paymentStatus === "failed") throw Object.assign(new Error("Order not payable"), { status: 400 });
-  const existing = await Payment.findOne({ order: order._id, status: "completed" });
+  const existing = await Payment.findOne({ order: order._id, status: "paid" });
   if (existing) throw Object.assign(new Error("Order already paid"), { status: 409 });
   const txId = transactionId || `pay_${order._id}_${crypto.randomBytes(8).toString("hex")}`;
   if (await Payment.exists({ transactionId: txId })) throw Object.assign(new Error("Duplicate transactionId"), { status: 409 });
@@ -66,7 +66,7 @@ export const verifyPaymentCallback = async ({ provider, transactionId, signature
 
   const payment = await Payment.findOne({ transactionId, provider });
   if (!payment) throw notFound("Payment not found");
-  if (payment.status === "completed") throw Object.assign(new Error("Payment already completed"), { status: 409 });
+  if (payment.status === "paid") throw Object.assign(new Error("Payment already paid"), { status: 409 });
 
   const order = await Order.findById(payment.order);
   if (!order) throw notFound();
@@ -74,7 +74,7 @@ export const verifyPaymentCallback = async ({ provider, transactionId, signature
   if (order.paymentStatus === "paid") throw Object.assign(new Error("Order already paid"), { status: 409 });
   if (payment.status === "failed") throw Object.assign(new Error("Payment failed"), { status: 400 });
 
-  payment.status = "completed";
+  payment.status = "paid";
   payment.meta = { ...(payment.meta || {}), verifiedAt: new Date() };
   await payment.save();
 

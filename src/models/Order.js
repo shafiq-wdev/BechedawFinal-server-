@@ -7,7 +7,7 @@ const orderSchema = new Schema(
     listing: { type: Schema.Types.ObjectId, ref: "Listing", required: true },
     seller: { type: Schema.Types.ObjectId, ref: "User", required: true },
     amount: { type: Number, required: true, min: 0 },
-    status: { type: String, enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"], default: "pending", index: true },
+    status: { type: String, enum: ["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"], default: "pending", index: true },
     paymentStatus: { type: String, enum: ["unpaid", "paid", "refunded", "failed"], default: "unpaid", index: true },
     shippingAddress: String,
     paidAt: Date,

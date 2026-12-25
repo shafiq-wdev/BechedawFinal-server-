@@ -18,13 +18,16 @@ export const createListingSchema = z.object({
   description: z.string().optional(),
   price: z.coerce.number().positive(),
   images: z.array(z.string().url()).optional(),
-  condition: z.enum(["new", "used"]).default("used"),
+  condition: z.enum(["new", "like-new", "used", "refurbished"]).default("used"),
   location: z.string().optional(),
 });
 
 export const updateListingSchema = createListingSchema.partial();
 
 export const applicationSchema = z.object({
+  businessName: z.string().optional(),
+  businessDescription: z.string().optional(),
+  nidOrDocument: z.string().optional(),
   note: z.string().optional(),
   documents: z.array(z.string().url()).optional(),
 });

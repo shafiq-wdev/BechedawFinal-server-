@@ -9,10 +9,11 @@ const listingSchema = new Schema(
     description: String,
     price: { type: Number, required: true, min: 0 },
     images: [String],
-    condition: { type: String, enum: ["new", "used"], default: "used" },
+    condition: { type: String, enum: ["new", "like-new", "used", "refurbished"], default: "used" },
     status: { type: String, enum: ["pending", "approved", "rejected", "sold", "active"], default: "pending", index: true },
     location: String,
     views: { type: Number, default: 0 },
+    featured: { type: Boolean, default: false },
     deletedAt: { type: Date, default: null },
   }
 );
