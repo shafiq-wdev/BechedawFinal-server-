@@ -14,6 +14,7 @@ export const searchListings = async (q) => {
   if (q.category) filter.category = q.category;
   if (q.condition) filter.condition = q.condition;
   if (q.location) filter.location = new RegExp(q.location, "i");
+  if (q.featured != null) filter.featured = q.featured;
   if (q.minPrice != null || q.maxPrice != null) {
     filter.price = {};
     if (q.minPrice != null) filter.price.$gte = Number(q.minPrice);

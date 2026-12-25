@@ -17,6 +17,10 @@ export const decideApplication = async (applicationId, decision, adminId) => {
   app.reviewedBy = adminId;
   app.reviewedAt = new Date();
   await app.save();
-  await User.findByIdAndUpdate(app.user, { sellerStatus: decision });
+  if (decision === "approved") {
+    await User.findByIdAndUpdate(app.user, { role: "seller", sellerStatus: "approved" });
+  } else {
+    await User.findByIdAndUpdate(app.user, { sellerStatus: "rejected" });
+  }
   return app;
 };

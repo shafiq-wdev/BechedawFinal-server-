@@ -8,6 +8,7 @@ export const listingQuerySchema = z.object({
   minPrice: z.coerce.number().optional(),
   maxPrice: z.coerce.number().optional(),
   sort: z.enum(["price_asc", "price_desc", "newest", "views"]).optional(),
+  featured: z.coerce.boolean().optional(),
   page: z.coerce.number().optional(),
   limit: z.coerce.number().optional(),
 });
