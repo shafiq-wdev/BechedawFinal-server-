@@ -1,19 +1,22 @@
-import jwt from "jsonwebtoken";
-import User from "../models/User.js";
-
 export const verifyJWT = async (req, res, next) => {
-  const header = req.headers.authorization || "";
-  const token = header.startsWith("Bearer ") ? header.slice(7) : req.cookies?.token;
-  if (!token) return res.status(401).json({ message: "Unauthorized" });
-  try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET || process.env.BETTER_AUTH_SECRET);
-    const user = await User.findById(payload.sub || payload.id || payload.userId).select("-password");
-    if (!user) return res.status(401).json({ message: "Unauthorized" });
-    req.user = user;
-    next();
-  } catch {
-    return res.status(401).json({ message: "Invalid token" });
-  }
+  const auth = req.app.locals.auth;
+  if (!auth) return res.status(500).json({ message: "Auth not initialized" });
+  const session = await auth.api.getSession({
+    headers: req.headers,
+  });
+  if (!session?.user) return res.status(401).json({ message: "Unauthorized" });
+  const u = session.user;
+  req.user = {
+    _id: u.id,
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    role: u.role ?? "user",
+    sellerStatus: u.sellerStatus ?? "pending",
+    profileImage: u.image ?? null,
+    image: u.image ?? null,
+  };
+  next();
 };
 
 export const requireRole = (...roles) => (req, res, next) => {
