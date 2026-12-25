@@ -12,8 +12,8 @@ const listingSchema = new Schema(
     condition: { type: String, enum: ["new", "used"], default: "used" },
     status: { type: String, enum: ["pending", "approved", "rejected", "sold", "active"], default: "pending", index: true },
     location: String,
-  },
-  { timestamps: true }
+    views: { type: Number, default: 0 },
+  },"
 );
 
 listingSchema.index({ status: 1, category: 1, createdAt: -1 });
