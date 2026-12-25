@@ -1,11 +1,12 @@
 import Category from "../models/Category.js";
 import Listing from "../models/Listing.js";
+import Order from "../models/Order.js";
 
 export const listCategories = () => Category.find({ isActive: true }).sort({ name: 1 }).lean();
 export const createCategory = (data) => Category.create(data);
 
 export const searchListings = async (q) => {
-  const filter = { status: "approved" };
+  const filter = { status: "approved", deletedAt: null };
   if (q.search) {
     const re = new RegExp(q.search, "i");
     filter.$or = [{ title: re }, { description: re }];
@@ -37,3 +38,31 @@ export const searchListings = async (q) => {
 
 export const getListing = (id) => Listing.findById(id).populate("category").populate("seller", "name email");
 export const incrementViews = (id) => Listing.findByIdAndUpdate(id, { $inc: { views: 1 } });
+
+export const createListing = async (sellerId, data) => {
+  const listing = await Listing.create({ ...data, seller: sellerId, status: "pending" });
+  return listing;
+};
+
+export const updateListing = async (sellerId, listingId, data) => {
+  const listing = await Listing.findOne({ _id: listingId, seller: sellerId, deletedAt: null });
+  if (!listing) throw Object.assign(new Error("Listing not found"), { status: 404 });
+  const editable = { title: data.title, description: data.description, price: data.price, images: data.images, condition: data.condition, category: data.category, location: data.location };
+  Object.keys(editable).forEach((k) => { if (editable[k] !== undefined) listing[k] = editable[k]; });
+  listing.status = "pending";
+  return listing.save();
+};
+
+export const deleteListing = async (sellerId, listingId) => {
+  const listing = await Listing.findOne({ _id: listingId, seller: sellerId, deletedAt: null });
+  if (!listing) throw Object.assign(new Error("Listing not found"), { status: 404 });
+  const orders = await Order.countDocuments({ listing: listingId, status: { $nin: ["cancelled"] } });
+  if (orders > 0) {
+    listing.deletedAt = new Date();
+    return listing.save();
+  }
+  return Listing.findByIdAndDelete(listingId);
+};
+
+export const listMyListings = (sellerId) =>
+  Listing.find({ seller: sellerId }).sort({ createdAt: -1 }).lean();

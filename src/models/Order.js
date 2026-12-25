@@ -10,6 +10,7 @@ const orderSchema = new Schema(
     status: { type: String, enum: ["pending", "confirmed", "shipped", "delivered", "cancelled"], default: "pending", index: true },
     paymentStatus: { type: String, enum: ["unpaid", "paid", "refunded", "failed"], default: "unpaid", index: true },
     shippingAddress: String,
+    paidAt: Date,
   },
   { timestamps: true }
 );

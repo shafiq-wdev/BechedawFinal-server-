@@ -13,10 +13,12 @@ const listingSchema = new Schema(
     status: { type: String, enum: ["pending", "approved", "rejected", "sold", "active"], default: "pending", index: true },
     location: String,
     views: { type: Number, default: 0 },
-  },"
+    deletedAt: { type: Date, default: null },
+  }
 );
 
 listingSchema.index({ status: 1, category: 1, createdAt: -1 });
 listingSchema.index({ seller: 1, status: 1 });
+listingSchema.index({ seller: 1, deletedAt: 1 });
 
 export default mongoose.model("Listing", listingSchema);

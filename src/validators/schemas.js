@@ -11,3 +11,37 @@ export const listingQuerySchema = z.object({
   page: z.coerce.number().optional(),
   limit: z.coerce.number().optional(),
 });
+
+export const createListingSchema = z.object({
+  category: z.string().min(1),
+  title: z.string().min(1).max(200),
+  description: z.string().optional(),
+  price: z.coerce.number().positive(),
+  images: z.array(z.string().url()).optional(),
+  condition: z.enum(["new", "used"]).default("used"),
+  location: z.string().optional(),
+});
+
+export const updateListingSchema = createListingSchema.partial();
+
+export const applicationSchema = z.object({
+  note: z.string().optional(),
+  documents: z.array(z.string().url()).optional(),
+});
+
+export const orderSchema = z.object({
+  listing: z.string().min(1),
+  shippingAddress: z.string().optional(),
+});
+
+export const paymentSchema = z.object({
+  orderId: z.string().min(1),
+  provider: z.enum(["stripe", "sslcommerz"]),
+  transactionId: z.string().optional(),
+});
+
+export const paymentCallbackSchema = z.object({
+  provider: z.enum(["stripe", "sslcommerz"]),
+  transactionId: z.string().min(1),
+  signature: z.string().min(1),
+});

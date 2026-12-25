@@ -5,7 +5,7 @@ const paymentSchema = new Schema(
   {
     order: { type: Schema.Types.ObjectId, ref: "Order", required: true, index: true },
     provider: { type: String, enum: ["stripe", "sslcommerz"], required: true },
-    transactionId: { type: String, index: true },
+    transactionId: { type: String, required: true, unique: true, index: true },
     amount: { type: Number, required: true, min: 0 },
     currency: { type: String, default: "BDT" },
     status: { type: String, enum: ["pending", "completed", "failed", "refunded"], default: "pending", index: true },
