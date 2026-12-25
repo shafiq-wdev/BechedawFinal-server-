@@ -8,6 +8,8 @@ const userSchema = new Schema(
     password: { type: String, select: false },
     role: { type: String, enum: ["admin", "user", "seller"], default: "user", index: true },
     sellerStatus: { type: String, enum: ["pending", "approved", "rejected"], default: "pending" },
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+    reviewCount: { type: Number, default: 0 },
     image: String,
     phone: String,
     address: String,
